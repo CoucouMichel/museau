@@ -104,17 +104,24 @@
 }
 .play-card:active { cursor: grabbing; }
 .play-card--next {
-  transform: translateY(8px) scale(0.97);
-  opacity: 0;
+  /* La carte suivante est déjà posée sous la carte courante, mot flouté. */
+  transform-origin: 50% 100%;
+  transform: translateY(16px) scale(0.94);
+  background: color-mix(in srgb, var(--c-pink) 90%, var(--c-ink));
   pointer-events: none;
-  transition: transform var(--dur) var(--ease-out), opacity var(--dur) ease;
 }
 .play-card--next .play-card__word {
   filter: blur(10px);
 }
+/* Quand la carte courante s'envole, la suivante se redresse et se précise. */
 .play-card--reveal {
   transform: none;
-  opacity: 1;
+  background: var(--c-pink);
+  transition: transform var(--dur) var(--ease-out), background-color var(--dur) ease;
+}
+.play-card--reveal .play-card__word {
+  filter: none;
+  transition: filter var(--dur) ease;
 }
 
 .play-card__frame {
