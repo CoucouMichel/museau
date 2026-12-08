@@ -26,6 +26,7 @@ const FLY_MS = 260;
  */
 function wordSize(text) {
   const longest = Math.max(...text.split(/\s+/).map((w) => w.length));
+  if (longest > 15) return 'xxs';
   if (longest > 13 || text.length > 36) return 'xs';
   if (longest > 10 || text.length > 22) return 's';
   if (longest > 8 || text.length > 12) return 'm';
