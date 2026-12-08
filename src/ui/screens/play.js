@@ -146,9 +146,16 @@ export default {
       nextCard.classList.add('play-card--reveal');
 
       await wait(FLY_MS);
-      nextCard.classList.remove('play-card--reveal');
       if (res.finished) return finish();
+      // La carte révélée devient la carte courante ; la suivante repart de derrière
+      // elle (cachée) puis glisse vers sa place de pile : rien n'apparaît d'un coup.
+      nextCard.style.transition = 'none';
+      nextCard.classList.remove('play-card--reveal');
+      nextCard.style.transform = 'translateY(0) scale(0.94)';
       showCurrent();
+      void nextCard.offsetWidth;
+      nextCard.style.transition = '';
+      nextCard.style.transform = '';
       locked = false;
     }
 
