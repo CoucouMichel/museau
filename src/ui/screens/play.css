@@ -80,13 +80,18 @@
   position: relative;
   flex: 1;
   min-height: 300px;
-  max-height: 540px;
+  max-height: 560px;
   width: 100%;
+  container-type: size;
 }
+/* Une carte à jouer : format portrait 5:7, centrée dans la place disponible. */
 .play-card {
   --drag: 0;
   position: absolute;
   inset: 0;
+  margin: auto;
+  width: min(100cqw, 71.4cqh, 300px);
+  height: min(100cqh, 140cqw, 420px);
   display: flex;
   background: var(--c-pink);
   color: var(--c-on-pink);
@@ -100,7 +105,7 @@
 .play-card:active { cursor: grabbing; }
 .play-card--next {
   transform: translateY(8px) scale(0.97);
-  opacity: 0.55;
+  opacity: 0;
   pointer-events: none;
   transition: transform var(--dur) var(--ease-out), opacity var(--dur) ease;
 }
@@ -144,10 +149,12 @@
 .play-card__word {
   flex: 1;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   width: 100%;
   min-width: 0;
-  padding-top: var(--sp-4);
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-3);
+  border-top: 2px solid currentColor;
   font-family: var(--font-display);
   font-weight: 800;
   font-stretch: 75%;
@@ -157,10 +164,11 @@
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
-.play-card__word[data-size='l'] { font-size: 3.25rem; }
-.play-card__word[data-size='m'] { font-size: 2.5rem; }
-.play-card__word[data-size='s'] { font-size: 2rem; }
-.play-card__word[data-size='xs'] { font-size: 1.6rem; line-height: 1; }
+.play-card__word[data-size='l'] { font-size: 3rem; }
+.play-card__word[data-size='m'] { font-size: 2.3rem; }
+.play-card__word[data-size='s'] { font-size: 1.85rem; }
+.play-card__word[data-size='xs'] { font-size: 1.45rem; line-height: 1; }
+.play-card__word[data-size='xxs'] { font-size: 1.15rem; line-height: 1.05; }
 
 /* Tampon pendant le glissé : confirme le sens du geste */
 .stamp {
