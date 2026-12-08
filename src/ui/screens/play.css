@@ -203,16 +203,25 @@
   justify-content: center;
   gap: var(--sp-2);
   min-height: 60px;
+  padding: var(--sp-2) var(--sp-3);
   background: transparent;
   border: 2px solid currentColor;
   border-radius: var(--radius);
   font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.16em;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
   text-transform: uppercase;
   transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
 }
-.answer-btn .icon { --icon-size: 20px; }
+.answer-btn .icon { --icon-size: 20px; flex: none; }
+/* Libellés = le thème (jusqu'à 35 caractères) : on resserre à mesure qu'ils s'allongent. */
+.answer-row[data-size='s'] .answer-btn { font-size: 0.6875rem; letter-spacing: 0.08em; }
+.answer-row[data-size='xs'] .answer-btn { font-size: 0.625rem; letter-spacing: 0.04em; }
+.answer-row[data-size='s'] .answer-btn .icon,
+.answer-row[data-size='xs'] .answer-btn .icon { --icon-size: 16px; }
 .answer-btn--no { color: var(--c-no); }
 .answer-btn--yes { color: var(--c-yes); }
 .answer-btn--no:active { background: var(--c-no); color: var(--c-paper); }

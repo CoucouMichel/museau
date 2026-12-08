@@ -99,7 +99,9 @@ Les sons (`tick`, `go`, `correct`, `wrong-1…5`) sont conservés tels quels ; i
 
 ## Libellés des réponses
 
-« Thème » (le mot est dans le thème, glissé à droite) et « Pas thème » (c'est un intrus, glissé à gauche). Le thème complet reste affiché en haut de la carte : les étiquettes ne le répètent pas, car certains font plus de 40 caractères. Ils sont définis une seule fois dans `src/ui/labels.js` : changer ce fichier change les boutons, les tampons, l'aide au geste, le bilan et les règles.
+**Boutons** : ils reprennent le thème lui-même, « Alexandre le Grand » / « Pas Alexandre le Grand ». Jusqu'à 35 caractères le thème est utilisé tel quel ; au-delà (21 thèmes), `SHORT_THEMES` dans `src/ui/labels.js` donne un libellé court écrit à la main (« Plus grand que la France »). Le libellé peut passer sur 2 à 4 lignes, la police se resserre à 11 px puis 10 px. Le test `tests/labels.test.js` échoue si un nouveau thème > 35 caractères n'a pas de libellé court.
+
+**Tampons, aide au geste, bilan, règles** : mots génériques « Thème » (glissé à droite) / « Pas thème » (à gauche), définis dans `ANSWER`. Le thème complet reste affiché en haut de la carte.
 
 ## Composants
 

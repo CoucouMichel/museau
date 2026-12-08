@@ -13,7 +13,7 @@ import { getCategory } from '../../data/categories.js';
 import { playSound } from '../../core/audio.js';
 import { haptic } from '../../core/haptics.js';
 import { onAppPause } from '../../core/platform.js';
-import { ANSWER } from '../labels.js';
+import { ANSWER, answerLabels, answerSize } from '../labels.js';
 import './play.css';
 
 const SWIPE_THRESHOLD = 90; // px
@@ -66,6 +66,8 @@ export default {
       { class: 'progress-dots', 'aria-label': 'Progression' },
       round.deck.map(() => h('li', { class: 'progress-dots__dot' })),
     );
+
+    const labels = answerLabels(theme.theme);
 
     const makeCard = (extra) =>
       h(
@@ -270,9 +272,9 @@ export default {
       footer(
         h(
           'div',
-          { class: 'answer-row' },
-          h('button', { class: 'answer-btn answer-btn--no', type: 'button', onClick: () => commit(false) }, icon('arrow_back'), h('span', null, ANSWER.no)),
-          h('button', { class: 'answer-btn answer-btn--yes', type: 'button', onClick: () => commit(true) }, h('span', null, ANSWER.yes), icon('arrow_forward')),
+          { class: 'answer-row', 'data-size': answerSize(labels) },
+          h('button', { class: 'answer-btn answer-btn--no', type: 'button', onClick: () => commit(false) }, icon('arrow_back'), h('span', null, labels.no)),
+          h('button', { class: 'answer-btn answer-btn--yes', type: 'button', onClick: () => commit(true) }, h('span', null, labels.yes), icon('arrow_forward')),
         ),
       ),
       pauseLayer,
