@@ -13,25 +13,27 @@ import { getCategory } from '../../data/categories.js';
 import { playSound } from '../../core/audio.js';
 import { haptic } from '../../core/haptics.js';
 import { onAppPause } from '../../core/platform.js';
+import { ANSWER, answerLabels, answerSize } from '../labels.js';
 import './play.css';
 
 const SWIPE_THRESHOLD = 90; // px
 const FLY_MS = 260;
-const BURST_MS = 900;
 
-// Le cochon commente chaque réponse. À chaque variante de son « raté » correspond
-// un cri écrit (même indice dans audio.js) ; les félicitations sont tirées au sort.
-const CRIES = ['Ouïnk !', 'Grouik !', 'Hrmpf.', 'Rhâââ !', 'Groin.'];
-const PRAISES = ['Oui.', 'Bien vu.', 'Parfait.', 'Bravo.'];
 
-/** Taille de police adaptée à la longueur du mot. */
+/**
+ * Taille du mot selon sa longueur : de 52 px (« Rome ») à 26 px pour les titres
+ * d'œuvres de plus de 60 caractères, qui passent alors sur plusieurs lignes.
+ */
 function wordSize(text) {
   const longest = Math.max(...text.split(/\s+/).map((w) => w.length));
-  if (longest > 12 || text.length > 36) return 'xs';
-  if (longest > 9 || text.length > 26) return 's';
-  if (longest > 6 || text.length > 14) return 'm';
+  if (longest > 13 || text.length > 36) return 'xs';
+  if (longest > 10 || text.length > 22) return 's';
+  if (longest > 8 || text.length > 12) return 'm';
   return 'l';
 }
+
+/** Taille du thème annoncé sur la carte. */
+const themeSize = (text) => (text.length > 36 ? 's' : 'm');
 
 export default {
   id: 'play',
@@ -65,6 +67,8 @@ export default {
       round.deck.map(() => h('li', { class: 'progress-dots__dot' })),
     );
 
+    const labels = answerLabels(theme.theme);
+
     const makeCard = (extra) =>
       h(
         'div',
@@ -73,32 +77,17 @@ export default {
           'div',
           { class: 'play-card__frame' },
           categoryChip(theme.category),
-          h('p', { class: 'play-card__theme' }, theme.theme),
+          h('p', { class: 'play-card__theme', 'data-size': themeSize(theme.theme) }, theme.theme),
           h('p', { class: 'play-card__word' }),
         ),
-        h('span', { class: 'stamp stamp--yes', 'aria-hidden': 'true' }, 'Thème'),
-        h('span', { class: 'stamp stamp--no', 'aria-hidden': 'true' }, 'Intrus'),
+        h('span', { class: 'stamp stamp--yes', 'aria-hidden': 'true' }, ANSWER.yes),
+        h('span', { class: 'stamp stamp--no', 'aria-hidden': 'true' }, ANSWER.no),
       );
-
-    // Cri géant : s'affiche au-dessus de la pile, sans bloquer la carte suivante.
-    const burst = h('p', { class: 'burst', 'aria-hidden': 'true' });
-    let burstTimer = 0;
-    function showBurst(text, ok, truthYes) {
-      burst.textContent = text;
-      burst.classList.toggle('burst--yes', ok && truthYes);
-      burst.classList.toggle('burst--no', ok && !truthYes);
-      burst.hidden = false;
-      replayClass(burst, 'burst--in');
-      clearTimeout(burstTimer);
-      burstTimer = setTimeout(() => (burst.hidden = true), BURST_MS);
-    }
-    burst.hidden = true;
-    ctx.onCleanup(() => clearTimeout(burstTimer));
 
     const nextCard = makeCard('play-card--next');
     const card = makeCard('play-card--current');
     card.setAttribute('aria-live', 'polite');
-    const deck = h('div', { class: 'deck' }, nextCard, card, burst);
+    const deck = h('div', { class: 'deck' }, nextCard, card);
 
     const timerEl = h('div', { class: 'timer-pill', hidden: !game.timer }, icon('timer'), h('span', null, ''));
 
@@ -127,7 +116,7 @@ export default {
       card.style.transition = 'none';
       card.style.transform = '';
       card.style.opacity = '';
-      card.classList.remove('play-card--yes', 'play-card--no', 'play-card--ok', 'play-card--ko', 'play-card--truth-yes', 'play-card--truth-no');
+      card.classList.remove('play-card--yes', 'play-card--no');
       card.style.setProperty('--drag', 0);
       [...dots.children].forEach((d, k) => d.classList.toggle('progress-dots__dot--current', k === i));
     }
@@ -141,22 +130,15 @@ export default {
       if (!res) return;
 
       dots.children[index].classList.add(res.correct ? 'progress-dots__dot--ok' : 'progress-dots__dot--ko');
-      const variant = playSound(res.correct ? 'correct' : 'wrong');
+      playSound(res.correct ? 'correct' : 'wrong');
       haptic(res.correct ? 'correct' : 'wrong');
-      showBurst(res.correct ? PRAISES[Math.floor(Math.random() * PRAISES.length)] : CRIES[variant] ?? CRIES[0], res.correct, res.item.isRelated);
       if (res.correct) {
         scoreVal.textContent = String(round.score).padStart(2, '0');
         replayClass(scorePill, 'score--bump');
       }
 
       const dir = saysYes ? 1 : -1;
-      // La carte prend la couleur de la VÉRITÉ (bleu : dans le thème, orange : intrus) ;
-      // le cri ou le « bravo » dit si on avait raison.
-      card.classList.add(
-        saysYes ? 'play-card--yes' : 'play-card--no',
-        res.correct ? 'play-card--ok' : 'play-card--ko',
-        res.item.isRelated ? 'play-card--truth-yes' : 'play-card--truth-no',
-      );
+      card.classList.add(saysYes ? 'play-card--yes' : 'play-card--no');
       card.style.transition = `transform ${FLY_MS}ms cubic-bezier(.4,0,.2,1), opacity ${FLY_MS}ms ease`;
       card.style.transform = `translateX(${dir * 130}%) rotate(${dir * 22}deg)`;
       card.style.opacity = '0';
@@ -278,16 +260,21 @@ export default {
         onBack: () => ctx.requestQuit(),
         backIcon: 'close',
         backLabel: 'Quitter la partie',
-        center: h('p', { class: 'topbar__meta' }, `${player.name} · Manche ${currentRoundNumber(game)}/${game.roundsPerPlayer}`),
+        center: h(
+          'p',
+          { class: 'topbar__meta topbar__meta--split' },
+          h('span', { class: 'topbar__name' }, player.name),
+          h('span', null, ` · Manche ${currentRoundNumber(game)}/${game.roundsPerPlayer}`),
+        ),
         right: timerEl,
       }),
       body(h('div', { class: 'play__status' }, dots, scorePill), deck),
       footer(
         h(
           'div',
-          { class: 'answer-row' },
-          h('button', { class: 'answer-btn answer-btn--no', type: 'button', onClick: () => commit(false) }, icon('arrow_back'), h('span', null, 'Intrus')),
-          h('button', { class: 'answer-btn answer-btn--yes', type: 'button', onClick: () => commit(true) }, h('span', null, 'Thème'), icon('arrow_forward')),
+          { class: 'answer-row', 'data-size': answerSize(labels) },
+          h('button', { class: 'answer-btn answer-btn--no', type: 'button', onClick: () => commit(false) }, icon('arrow_back'), h('span', null, labels.no)),
+          h('button', { class: 'answer-btn answer-btn--yes', type: 'button', onClick: () => commit(true) }, h('span', null, labels.yes), icon('arrow_forward')),
         ),
       ),
       pauseLayer,

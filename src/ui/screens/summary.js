@@ -8,6 +8,7 @@ import { categoryChip } from '../components/categoryChip.js';
 import { confirmQuit } from '../components/quitGame.js';
 import { getGame } from '../../game/session.js';
 import { currentPlayer, isSolo } from '../../game/engine.js';
+import { ANSWER } from '../labels.js';
 import './summary.css';
 
 function verdict(score, total) {
@@ -52,7 +53,13 @@ export default {
         onBack: confirmQuit,
         backIcon: 'close',
         backLabel: 'Quitter la partie',
-        center: h('p', { class: 'topbar__meta' }, `Bilan · ${player.name} · Manche ${roundNo}`),
+        center: h(
+          'p',
+          { class: 'topbar__meta topbar__meta--split' },
+          h('span', null, 'Bilan · '),
+          h('span', { class: 'topbar__name' }, player.name),
+          h('span', null, ` · Manche ${roundNo}`),
+        ),
       }),
       body(
         h(
@@ -72,7 +79,7 @@ export default {
               { class: ['answer', a.correct ? 'answer--ok' : 'answer--ko'], style: { '--i': i } },
               h('span', { class: 'answer__mark', 'aria-label': a.correct ? 'Bonne réponse' : 'Erreur' }, a.correct ? '✓' : '✕'),
               h('span', { class: 'answer__text' }, a.text),
-              h('span', { class: ['answer__truth', a.isRelated ? 'answer__truth--yes' : 'answer__truth--no'] }, a.isRelated ? 'Thème' : 'Intrus'),
+              h('span', { class: ['answer__truth', a.isRelated ? 'answer__truth--yes' : 'answer__truth--no'] }, a.isRelated ? ANSWER.yes : ANSWER.no),
             ),
           ),
           unanswered > 0 &&

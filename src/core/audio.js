@@ -48,23 +48,18 @@ export function initAudio() {
   window.addEventListener('pointerdown', unlock, true);
 }
 
-/**
- * Joue un effet. Renvoie l'indice de la variante jouée (pour associer un
- * visuel à un cri précis), ou -1 si rien n'a été joué.
- * @param {keyof typeof SOUNDS} name
- */
+/** @param {keyof typeof SOUNDS} name */
 export function playSound(name) {
+  if (!getSetting('sound') || !ctx) return;
   const variants = SOUNDS[name];
-  const index = Math.floor(Math.random() * variants.length);
-  if (!getSetting('sound') || !ctx) return index; // pas de son : on garde un visuel cohérent
-  const buffer = buffers.get(variants[index]);
-  if (!buffer) return index;
+  const file = variants[Math.floor(Math.random() * variants.length)];
+  const buffer = buffers.get(file);
+  if (!buffer) return;
   if (ctx.state === 'suspended') ctx.resume();
   const src = ctx.createBufferSource();
   src.buffer = buffer;
   src.connect(ctx.destination);
   src.start();
-  return index;
 }
 
 /** Coupe le son quand l'app passe en arrière-plan. */
