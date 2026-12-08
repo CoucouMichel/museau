@@ -1,50 +1,58 @@
-/* Accueil — une « une » de journal */
+/* Accueil — une affiche */
 .home__mast {
   display: flex;
   justify-content: space-between;
-  padding-bottom: var(--sp-3);
-  border-bottom: var(--hairline) solid var(--c-rule);
 }
 .screen--home .screen__body {
   justify-content: center;
+  overflow: visible; /* le disque rose déborde du cadre */
 }
 .home__hero {
-  padding: var(--sp-6) 0;
+  padding: var(--sp-4) 0;
 }
 .home__menu {
-  border-top: var(--hairline) solid var(--c-rule);
+  border-top: var(--rule-strong) solid var(--c-ink);
 }
 .home__item {
   display: flex;
   align-items: center;
   gap: var(--sp-4);
   width: 100%;
-  min-height: 66px;
+  min-height: 68px;
   padding: 0;
   background: none;
   border: none;
-  border-bottom: var(--hairline) solid var(--c-rule);
+  border-bottom: var(--rule-strong) solid var(--c-ink);
   text-align: left;
-  transition: padding var(--dur) var(--ease-out);
+  transition: padding var(--dur) var(--ease-out), background-color var(--dur-fast) ease, color var(--dur-fast) ease;
 }
 .home__item:active {
-  padding-left: var(--sp-2);
+  padding-left: var(--sp-3);
+  background: var(--c-pink);
+  color: var(--c-on-pink);
 }
 .home__num {
-  width: 26px;
+  width: 30px;
   font-size: var(--fs-kicker);
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.1em;
   color: var(--c-accent);
 }
+.home__item:active .home__num {
+  color: inherit;
+}
 .home__label {
   flex: 1;
-  font-family: var(--font-serif);
-  font-size: var(--fs-xl);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 75%;
+  text-transform: uppercase;
+  font-size: 2rem;
+  line-height: 1;
+  letter-spacing: -0.01em;
 }
 .home__item .icon {
-  --icon-size: 20px;
-  color: var(--c-ink-soft);
+  --icon-size: 22px;
 }
 .home__foot {
   display: flex;
@@ -55,6 +63,9 @@
   padding: 0;
   background: none;
   border: none;
-  font-size: var(--fs-s);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
   color: var(--c-ink-soft);
 }

@@ -19,7 +19,10 @@
   background: transparent;
   border: var(--hairline) solid var(--c-rule);
   border-radius: var(--radius-pill);
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 75%;
+  text-transform: uppercase;
   font-size: var(--fs-l);
   transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease;
 }
@@ -56,7 +59,6 @@
 .player-chip--add {
   border-style: dashed;
   color: var(--c-ink-soft);
-  font-style: italic;
 }
 .player-chip__plus {
   display: grid;

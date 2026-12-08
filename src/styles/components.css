@@ -38,7 +38,7 @@
   justify-content: space-between;
   gap: var(--sp-2);
   padding-bottom: var(--sp-2);
-  border-bottom: var(--hairline) solid var(--c-rule);
+  border-bottom: var(--rule-strong) solid var(--c-rule-strong);
 }
 .section-title h3 {
   font-family: var(--font-sans);
@@ -67,8 +67,8 @@
   border-radius: var(--radius);
   font-family: var(--font-sans);
   font-size: var(--fs-xs);
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  font-weight: 700;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease, opacity var(--dur) ease, transform var(--dur-fast) ease;
 }
@@ -92,12 +92,14 @@
   padding: 0 var(--sp-4);
 }
 
-/* Plein encre : action principale. */
-.btn--primary { --btn-bg: var(--c-ink); --btn-fg: var(--c-on-ink); }
+/* Aplat rose : action principale (la couleur de la marque). */
+.btn--primary { --btn-bg: var(--c-pink); --btn-fg: var(--c-on-pink); --btn-border: var(--c-pink); }
+/* Aplat encre : variante neutre. */
+.btn--ink { --btn-bg: var(--c-ink); --btn-fg: var(--c-on-ink); }
 /* Contour : action secondaire. */
 .btn--ghost { --btn-bg: transparent; }
-.btn--yes { --btn-bg: var(--c-yes); --btn-fg: var(--c-on-ink); --btn-border: var(--c-yes); }
-.btn--no { --btn-bg: transparent; --btn-fg: var(--c-no); --btn-border: var(--c-no); }
+.btn--yes { --btn-bg: var(--c-blue); --btn-fg: var(--c-on-blue); --btn-border: var(--c-blue); }
+.btn--no { --btn-bg: var(--c-tomato); --btn-fg: var(--c-on-tomato); --btn-border: var(--c-tomato); }
 .btn--danger { --btn-bg: transparent; --btn-fg: var(--c-no); --btn-border: var(--c-no); }
 
 .icon-btn {
@@ -145,7 +147,10 @@
   border: none;
   border-bottom: var(--hairline) solid var(--c-rule);
   text-align: left;
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 75%;
+  text-transform: uppercase;
   font-size: var(--fs-l);
 }
 .list-link span:not(.icon) {
@@ -163,7 +168,6 @@
   gap: var(--sp-2);
   min-height: 52px;
   padding-bottom: var(--sp-2);
-  border-bottom: var(--hairline) solid var(--c-rule);
   flex-shrink: 0;
 }
 .topbar__side {
@@ -198,12 +202,15 @@
 /* Grand titre d'écran, sous la barre. */
 .page-title {
   font-size: var(--fs-3xl);
-  letter-spacing: -0.03em;
+  line-height: 0.88;
+  letter-spacing: -0.015em;
 }
 .page-lede {
-  margin-top: var(--sp-2);
-  font-family: var(--font-serif);
-  font-style: italic;
+  margin-top: var(--sp-3);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 75%;
+  text-transform: uppercase;
   font-size: var(--fs-l);
   color: var(--c-accent);
 }
@@ -220,7 +227,10 @@
   border: none;
   border-right: var(--hairline) solid var(--c-ink);
   background: transparent;
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 75%;
+  text-transform: uppercase;
   font-size: var(--fs-l);
   color: var(--c-ink);
   transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
@@ -292,20 +302,23 @@
   color: var(--c-ink-soft);
 }
 .input {
+  text-transform: none;
   width: 100%;
   min-height: 52px;
   padding: 0;
   border: none;
-  border-bottom: var(--hairline) solid var(--c-ink);
+  border-bottom: var(--rule-strong) solid var(--c-ink);
   border-radius: 0;
   background: transparent;
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 75%;
+  text-transform: uppercase;
   font-size: var(--fs-xl);
 }
 .input::placeholder {
   color: var(--c-ink-soft);
   opacity: 0.6;
-  font-style: italic;
 }
 .input:focus {
   outline: none;
@@ -379,16 +392,30 @@
   height: auto;
 }
 
-/* ---------- Logo ---------- */
+/* ---------- Logo : disque rose, groin cadré, nom en lettres géantes ---------- */
 .logo {
+  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
+  align-items: flex-start;
+  min-height: 330px;
+  justify-content: flex-end;
+}
+.logo__disc {
+  position: absolute;
+  top: 0;
+  right: calc(-1 * var(--gutter) - 70px);
+  width: 310px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--c-pink);
+  color: var(--c-on-pink);
 }
 .logo__mark {
-  width: 64px;
-  color: var(--c-accent);
+  width: 168px;
+  margin-right: 70px;
 }
 .logo__mark svg {
   width: 100%;
@@ -396,24 +423,28 @@
   display: block;
 }
 .logo__name {
-  margin-top: var(--sp-4);
+  position: relative;
   font-size: var(--fs-hero);
-  line-height: 0.9;
-  letter-spacing: -0.035em;
+  line-height: 0.82;
+  letter-spacing: -0.02em;
 }
 .logo__tagline {
-  margin-top: var(--sp-3);
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: var(--fs-l);
-  color: var(--c-accent);
+  position: relative;
+  margin-top: var(--sp-4);
+  padding: 7px 12px 6px;
+  background: var(--c-ink);
+  color: var(--c-on-ink);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 /* ---------- Chiffres clés ---------- */
 .stat-tiles {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  border-top: var(--hairline) solid var(--c-rule-strong);
+  border-top: var(--rule-strong) solid var(--c-rule-strong);
 }
 .stat-tiles--4 {
   grid-template-columns: repeat(4, 1fr);
@@ -430,8 +461,10 @@
   padding-left: 0;
 }
 .stat-tile strong {
-  font-family: var(--font-serif);
-  font-weight: 400;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 75%;
+  text-transform: uppercase;
   font-size: var(--fs-2xl);
   line-height: 1;
   letter-spacing: -0.02em;
@@ -544,6 +577,7 @@
   color: var(--c-on-ink);
   border-radius: var(--radius);
   font-size: var(--fs-s);
+  font-weight: 600;
   text-align: center;
   animation: toast-in var(--dur) var(--ease-out);
 }
@@ -578,7 +612,10 @@
   --snout-size: 56px;
 }
 .empty p:first-of-type {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 75%;
+  text-transform: uppercase;
   font-size: var(--fs-xl);
 }
 .empty__sub {
