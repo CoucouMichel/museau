@@ -12,6 +12,7 @@ import { getGame } from '../../game/session.js';
 import { currentPlayer, currentTheme, currentRoundNumber, isSolo } from '../../game/engine.js';
 import { playSound } from '../../core/audio.js';
 import { haptic } from '../../core/haptics.js';
+import { ANSWER } from '../labels.js';
 import './ready.css';
 
 export default {
@@ -28,22 +29,17 @@ export default {
     let cancelled = false;
     ctx.onCleanup(() => (cancelled = true));
 
+    // Compte à rebours sobre : un disque rose, un chiffre, rien d'autre.
     const countNum = h('span', { class: 'countdown__num' });
-    const countCaption = h('p', { class: 'countdown__caption' });
     const countdown = h(
       'div',
       { class: 'countdown', 'aria-live': 'assertive' },
-      h('p', { class: 'kicker countdown__kicker' }, 'Compte à rebours'),
-      countNum,
-      countCaption,
+      h('div', { class: 'countdown__disc' }, countNum),
     );
-    const CAPTIONS = { 3: 'Ça renifle', 2: 'Ça s’agite', 1: 'Ça va grogner', go: 'Allez !' };
 
-    const show = (step, text) => {
-      countdown.dataset.step = step;
+    const show = (text, small) => {
       countNum.textContent = text;
-      countNum.classList.toggle('countdown__num--go', step === 'go');
-      countCaption.textContent = CAPTIONS[step];
+      countNum.classList.toggle('countdown__num--word', !!small);
       replayClass(countNum, 'countdown__num--pop');
     };
 
@@ -51,15 +47,15 @@ export default {
       goBtn.disabled = true;
       el.append(countdown);
       const step = prefersReducedMotion() ? 450 : 650;
-      for (const n of [3, 2, 1]) {
+      for (const n of ['3', '2', '1']) {
         if (cancelled) return;
-        show(n, String(n));
+        show(n);
         playSound('tick');
         haptic('tap');
         await wait(step);
       }
       if (cancelled) return;
-      show('go', 'Groin !');
+      show('Partez !', true);
       playSound('go');
       await wait(450);
       if (!cancelled) replace('play');
@@ -91,14 +87,14 @@ export default {
           { class: 'ready__theme' },
           categoryChip(theme.category),
           h('p', { class: 'eyebrow' }, 'Le thème'),
-          h('p', { class: 'ready__theme-text' }, theme.theme),
+          h('p', { class: 'ready__theme-text', 'data-size': theme.theme.length > 42 ? 'xs' : theme.theme.length > 30 ? 's' : 'm' }, theme.theme),
         ),
         h(
           'div',
           { class: 'swipe-hint' },
-          h('div', { class: 'swipe-hint__side swipe-hint__side--no' }, icon('arrow_back'), h('span', null, 'Intrus')),
+          h('div', { class: 'swipe-hint__side swipe-hint__side--no' }, icon('arrow_back'), h('span', null, ANSWER.no)),
           h('div', { class: 'swipe-hint__hand' }, icon('swipe')),
-          h('div', { class: 'swipe-hint__side swipe-hint__side--yes' }, h('span', null, 'Le thème'), icon('arrow_forward')),
+          h('div', { class: 'swipe-hint__side swipe-hint__side--yes' }, h('span', null, ANSWER.yes), icon('arrow_forward')),
         ),
       ),
       footer(goBtn),

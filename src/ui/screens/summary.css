@@ -65,7 +65,7 @@
 }
 .answer--ko .answer__text {
   text-decoration: line-through;
-  text-decoration-thickness: 3px;
+  text-decoration-thickness: 2px;
   text-decoration-color: var(--c-no);
   color: var(--c-ink-soft);
 }

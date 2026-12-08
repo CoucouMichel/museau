@@ -21,16 +21,16 @@
      le orange et le bleu portent le sens (intrus / dans le thème) et se
      distinguent par leur luminosité, pas seulement par leur teinte. */
   --c-pink: #f6a5c0;         /* marque : boutons principaux, carte en cours */
-  --c-tomato: #ef4b2f;       /* intrus : aplat */
-  --c-blue: #2b3fd6;         /* dans le thème : aplat */
+  --c-tomato: #d4583b;       /* faux : aplat (brique) */
+  --c-blue: #3547a8;         /* vrai : aplat (bleu encre) */
   --c-on-pink: #141414;
   --c-on-tomato: #141414;
   --c-on-blue: #f4efe6;
 
   /* Versions pour du TEXTE sur le papier (contraste AA). */
-  --c-accent: #c4311b;       /* accent éditorial : thème de la manche, numéros */
-  --c-yes: #2b3fd6;
-  --c-no: #c4311b;
+  --c-accent: #b8432b;       /* accent : chapeaux, numéros */
+  --c-yes: #3547a8;
+  --c-no: #b8432b;
 
   --c-overlay: rgb(20 20 20 / 0.5);
 
@@ -45,12 +45,12 @@
   --fs-xs: 0.75rem;       /* 12 */
   --fs-s: 0.875rem;       /* 14 */
   --fs-m: 1rem;           /* 16 */
-  --fs-l: 1.375rem;       /* 22 — libellés en display */
-  --fs-xl: 1.75rem;       /* 28 */
-  --fs-2xl: 2.25rem;      /* 36 */
-  --fs-3xl: 3.5rem;       /* 56 — titre d'écran */
-  --fs-hero: clamp(4.5rem, 27vw, 7.25rem); /* ≈105–116 — logo */
-  --fs-score: 9rem;       /* 144 */
+  --fs-l: 1.25rem;        /* 20 — libellés en display */
+  --fs-xl: 1.5rem;        /* 24 */
+  --fs-2xl: 2rem;         /* 32 */
+  --fs-3xl: 2.75rem;      /* 44 — titre d'écran */
+  --fs-hero: clamp(4rem, 24vw, 6rem); /* ≈ 94–96 — logo */
+  --fs-score: 6.5rem;     /* 104 */
 
   --tracking-kicker: 0.18em;
 
@@ -96,12 +96,13 @@
   --c-rule-strong: #f4efe6;
   --c-on-ink: #141312;
 
-  --c-blue: #4a5ff0;
+  --c-blue: #5566c8;
   --c-on-blue: #f4efe6;
+  --c-tomato: #d9624a;
 
-  --c-accent: #ff7a5e;
-  --c-yes: #9aa6ff;
-  --c-no: #ff7a5e;
+  --c-accent: #f08a72;
+  --c-yes: #a3adf5;
+  --c-no: #f08a72;
 
   --c-overlay: rgb(0 0 0 / 0.65);
 

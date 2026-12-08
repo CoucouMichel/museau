@@ -1,4 +1,4 @@
-/* Écran de jeu — une affiche par carte */
+/* Écran de jeu */
 .screen--play .screen__body {
   overflow: visible;
   gap: var(--sp-4);
@@ -9,25 +9,27 @@
   gap: var(--sp-5);
 }
 
-/* Progression : un segment par carte */
+/* Progression : un segment par carte (encre = juste, brique = faux) */
 .progress-dots {
   flex: 1;
   display: flex;
   gap: 4px;
-  padding-bottom: 12px;
+  padding-bottom: 8px;
 }
 .progress-dots__dot {
   flex: 1;
-  height: 7px;
+  height: 5px;
   background: var(--c-rule);
   transition: background-color var(--dur) ease;
 }
 .progress-dots__dot--current {
-  background: var(--c-tomato);
+  background: var(--c-pink);
 }
-.progress-dots__dot--ok,
-.progress-dots__dot--ko {
+.progress-dots__dot--ok {
   background: var(--c-ink);
+}
+.progress-dots__dot--ko {
+  background: var(--c-no);
 }
 
 /* Score */
@@ -40,25 +42,23 @@
   font-family: var(--font-display);
   font-weight: 800;
   font-stretch: 75%;
-  font-size: 5.25rem;
-  line-height: 0.78;
-  letter-spacing: -0.02em;
+  font-size: 3.75rem;
+  line-height: 0.8;
+  letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums lining-nums;
 }
 .score--bump .score__val {
-  animation: score-in 380ms var(--ease-out);
-  color: var(--c-accent);
+  animation: score-in 360ms var(--ease-out);
 }
 @keyframes score-in {
-  from { transform: translateY(10px); opacity: 0.2; }
+  from { transform: translateY(6px); opacity: 0.2; }
 }
 
-/* Chrono : un aplat orange qui bat à chaque seconde des 5 dernières */
+/* Chrono : passe en brique dans les 5 dernières secondes */
 .timer-pill {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  padding: 4px 8px;
   font-size: var(--fs-s);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -66,14 +66,13 @@
 }
 .timer-pill .icon { --icon-size: 16px; }
 .timer-pill--urgent {
-  background: var(--c-tomato);
-  color: var(--c-on-tomato);
+  color: var(--c-no);
 }
 .timer-pill--tick {
-  animation: tick-beat 380ms var(--ease-out);
+  animation: tick-beat 300ms var(--ease-out);
 }
 @keyframes tick-beat {
-  from { transform: scale(1.35); }
+  from { transform: scale(1.15); }
 }
 
 /* Pile de cartes */
@@ -86,7 +85,6 @@
 }
 .play-card {
   --drag: 0;
-  --truth: var(--c-pink);
   position: absolute;
   inset: 0;
   display: flex;
@@ -100,24 +98,6 @@
   will-change: transform;
 }
 .play-card:active { cursor: grabbing; }
-
-/* Pendant le glissé : la carte se teinte du choix en cours (bleu : thème, orange : intrus). */
-.play-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--c-blue);
-  opacity: clamp(0, var(--drag) * 0.9, 0.9);
-  pointer-events: none;
-}
-.play-card::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--c-tomato);
-  opacity: clamp(0, var(--drag) * -0.9, 0.9);
-  pointer-events: none;
-}
 .play-card--next {
   transform: translateY(8px) scale(0.97);
   opacity: 0.55;
@@ -132,84 +112,62 @@
   opacity: 1;
 }
 
-/* Après la réponse : la carte prend la couleur de la vérité. */
-.play-card--truth-yes { background: var(--c-blue); color: var(--c-on-blue); }
-.play-card--truth-no { background: var(--c-tomato); color: var(--c-on-tomato); }
-.play-card--yes::before,
-.play-card--yes::after,
-.play-card--no::before,
-.play-card--no::after { display: none; }
-
 .play-card__frame {
   position: relative;
-  z-index: 1;
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: var(--sp-5) var(--sp-5) var(--sp-5);
+  padding: var(--sp-5);
 }
 .play-card .cat-chip {
   color: inherit;
 }
+/* Thème : lisible en entier, même à 50 caractères */
 .play-card__theme {
   margin-top: var(--sp-2);
   font-family: var(--font-display);
   font-weight: 800;
   font-stretch: 75%;
   text-transform: uppercase;
-  font-size: 1.75rem;
-  line-height: 0.95;
-  letter-spacing: -0.01em;
+  line-height: 1;
+  letter-spacing: 0;
   text-wrap: balance;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  overflow-wrap: anywhere;
 }
+.play-card__theme[data-size='m'] { font-size: 1.375rem; }
+.play-card__theme[data-size='s'] { font-size: 1.125rem; }
+
+/* Mot : de 52 px (« Rome ») à 26 px (titres d'œuvres de 60 caractères et plus).
+   Les longues réponses passent sur plusieurs lignes, jamais coupées. */
 .play-card__word {
-  position: relative;
   flex: 1;
   display: flex;
   align-items: flex-end;
   width: 100%;
+  min-width: 0;
   padding-top: var(--sp-4);
   font-family: var(--font-display);
   font-weight: 800;
   font-stretch: 75%;
   text-transform: uppercase;
-  line-height: 0.88;
-  letter-spacing: -0.015em;
+  line-height: 0.95;
+  letter-spacing: -0.005em;
   overflow-wrap: anywhere;
-  hyphens: auto;
+  text-wrap: balance;
 }
-.play-card__word[data-size='l'] { font-size: 4.75rem; }
-.play-card__word[data-size='m'] { font-size: 3.6rem; }
-.play-card__word[data-size='s'] { font-size: 2.9rem; }
-.play-card__word[data-size='xs'] { font-size: 2.2rem; }
+.play-card__word[data-size='l'] { font-size: 3.25rem; }
+.play-card__word[data-size='m'] { font-size: 2.5rem; }
+.play-card__word[data-size='s'] { font-size: 2rem; }
+.play-card__word[data-size='xs'] { font-size: 1.6rem; line-height: 1; }
 
-/* Erreur : une barre barre le mot. */
-.play-card--ko .play-card__word::after {
-  content: '';
-  position: absolute;
-  left: -4px;
-  right: 20%;
-  bottom: 38%;
-  height: 0.13em;
-  min-height: 7px;
-  background: currentColor;
-  transform-origin: left;
-  animation: strike 260ms 40ms ease-out both;
-}
-@keyframes strike { from { transform: scaleX(0); } }
-
-/* Tampons pendant le glissé */
+/* Tampon pendant le glissé : confirme le sens du geste */
 .stamp {
   position: absolute;
-  z-index: 2;
-  top: 24px;
-  padding: 6px 12px 5px;
-  font-size: var(--fs-s);
+  top: var(--sp-4);
+  padding: 5px 10px 4px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: var(--tracking-kicker);
   text-transform: uppercase;
@@ -217,100 +175,48 @@
   opacity: 0;
 }
 .stamp--yes {
-  right: 20px;
-  background: var(--c-on-blue);
-  color: var(--c-blue);
+  right: var(--sp-4);
+  background: var(--c-blue);
+  color: var(--c-on-blue);
   opacity: clamp(0, var(--drag) * 1.6, 1);
 }
 .stamp--no {
-  left: 20px;
-  background: var(--c-on-tomato);
-  color: var(--c-tomato);
+  left: var(--sp-4);
+  background: var(--c-tomato);
+  color: var(--c-on-tomato);
   opacity: clamp(0, var(--drag) * -1.6, 1);
 }
 .play-card--yes .stamp--yes,
 .play-card--no .stamp--no {
-  opacity: 0;
+  opacity: 1;
 }
 
-/* Cri géant : par-dessus la pile, ne bloque rien */
-.burst {
-  position: absolute;
-  z-index: 5;
-  left: 50%;
-  top: 40%;
-  width: max-content;
-  max-width: 120%;
-  margin: 0;
-  padding: 0 0.05em;
-  transform: translate(-50%, -50%) rotate(-8deg);
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-stretch: 75%;
-  text-transform: uppercase;
-  font-size: clamp(4.5rem, 27vw, 7.5rem);
-  line-height: 0.85;
-  letter-spacing: -0.02em;
-  color: var(--c-paper);
-  background: var(--c-ink);
-  text-align: center;
-  pointer-events: none;
-}
-/* Bonne réponse : le bandeau prend la couleur de la vérité. */
-.burst--yes {
-  background: var(--c-blue);
-  color: var(--c-on-blue);
-  transform: translate(-50%, -50%) rotate(-5deg);
-}
-.burst--no {
-  background: var(--c-tomato);
-  color: var(--c-on-tomato);
-  transform: translate(-50%, -50%) rotate(-5deg);
-}
-.burst--in {
-  animation: burst-in 900ms var(--ease-out) both;
-}
-@keyframes burst-in {
-  0% { opacity: 0; scale: 2.2; }
-  18% { opacity: 1; scale: 0.94; }
-  30% { scale: 1; }
-  80% { opacity: 1; }
-  100% { opacity: 0; }
-}
-
-/* Boutons de réponse */
+/* Boutons de réponse : contour couleur, rempli à l'appui */
 .answer-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 6px;
+  gap: var(--sp-2);
 }
 .answer-btn {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--sp-2);
-  min-height: 64px;
-  border: none;
+  min-height: 60px;
+  background: transparent;
+  border: 2px solid currentColor;
   border-radius: var(--radius);
   font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  transition: transform var(--dur-fast) ease, opacity var(--dur-fast) ease;
-}
-.answer-btn:active {
-  transform: scale(0.98);
-  opacity: 0.85;
+  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
 }
 .answer-btn .icon { --icon-size: 20px; }
-.answer-btn--no {
-  background: var(--c-tomato);
-  color: var(--c-on-tomato);
-}
-.answer-btn--yes {
-  background: var(--c-blue);
-  color: var(--c-on-blue);
-}
+.answer-btn--no { color: var(--c-no); }
+.answer-btn--yes { color: var(--c-yes); }
+.answer-btn--no:active { background: var(--c-no); color: var(--c-paper); }
+.answer-btn--yes:active { background: var(--c-yes); color: var(--c-paper); }
 
 /* Pause */
 .pause-layer {
@@ -332,11 +238,11 @@
   border: none;
   background: none;
 }
-.pause-layer__card h2 { font-size: 6rem; line-height: 0.85; }
+.pause-layer__card h2 { font-size: 4rem; line-height: 0.9; }
 .pause-layer__card p { color: var(--c-ink-soft); }
 
 @media (max-height: 640px) {
-  .answer-btn { min-height: 54px; }
-  .play-card__word[data-size='l'] { font-size: 3.8rem; }
-  .play-card__word[data-size='m'] { font-size: 3rem; }
+  .answer-btn { min-height: 52px; }
+  .play-card__word[data-size='l'] { font-size: 2.75rem; }
+  .play-card__word[data-size='m'] { font-size: 2.2rem; }
 }
