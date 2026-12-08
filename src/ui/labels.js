@@ -1,6 +1,7 @@
 /**
  * Libellés des deux réponses. Un seul endroit à changer :
- * « Vrai » = le mot appartient au thème (glisser à droite),
- * « Faux » = c'est un intrus (glisser à gauche).
+ * « Thème » = le mot appartient au thème (glisser à droite),
+ * « Pas thème » = c'est un intrus (glisser à gauche).
+ * Le thème lui-même reste affiché en haut de la carte.
  */
-export const ANSWER = { yes: 'Vrai', no: 'Faux' };
+export const ANSWER = { yes: 'Thème', no: 'Pas thème' };

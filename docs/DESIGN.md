@@ -39,7 +39,7 @@ Le **groin en trait** (dérivé de `assets/logo-outline.png`) est le monogramme.
 Règles :
 - Deux familles de tokens : les **aplats** (`--c-pink`, `--c-tomato`, `--c-blue` + `--c-on-*` pour le texte posé dessus, toujours encre sur rose/orange et ivoire sur bleu) et les **couleurs de texte** (`--c-accent`, `--c-yes`, `--c-no`), plus foncées en clair, plus claires en sombre pour garder 4,5:1.
 - **Aucune couleur en dur** hors `tokens.css`, sauf les couleurs de données (catégories, joueurs).
-- Action principale = bouton **plein rose**. Secondaire = **contour encre**. Vrai / Faux = contour bleu / contour brique, rempli à l'appui.
+- Action principale = bouton **plein rose**. Secondaire = **contour encre**. Thème / Pas thème = contour bleu / contour brique, rempli à l'appui.
 
 ### Catégories & joueurs
 
@@ -93,13 +93,13 @@ Les sons (`tick`, `go`, `correct`, `wrong-1…5`) sont conservés tels quels ; i
 | Compte à rebours 3 · 2 · 1 | un disque rose au centre, le chiffre en encre, fondu de 0,3 s ; « Partez ! » en dernier |
 | Réponse | la carte s'envoie dans le sens du geste ; le segment de progression devient encre (juste) ou brique (faux) ; le score bouge |
 | 5 dernières secondes | le chrono passe en brique, petit battement chaque seconde, vibration |
-| Glissé | un petit tampon « VRAI » / « FAUX » apparaît dans le coin |
+| Glissé | un petit tampon « THÈME » / « PAS THÈME » apparaît dans le coin |
 
 `prefers-reduced-motion` est respecté.
 
 ## Libellés des réponses
 
-« Vrai » (le mot est dans le thème, glissé à droite) et « Faux » (c'est un intrus, glissé à gauche). Ils sont définis une seule fois dans `src/ui/labels.js` : changer ce fichier change les boutons, les tampons, l'aide au geste, le bilan et les règles.
+« Thème » (le mot est dans le thème, glissé à droite) et « Pas thème » (c'est un intrus, glissé à gauche). Le thème complet reste affiché en haut de la carte : les étiquettes ne le répètent pas, car certains font plus de 40 caractères. Ils sont définis une seule fois dans `src/ui/labels.js` : changer ce fichier change les boutons, les tampons, l'aide au geste, le bilan et les règles.
 
 ## Composants
 
