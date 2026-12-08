@@ -1,6 +1,6 @@
 /*
  * ============================================================
- *  MUSEAU — Design tokens · direction « Éditorial »
+ *  MUSEAU — Design tokens · direction « Affiche »
  *  Source de vérité de la charte (voir docs/DESIGN.md).
  *  Ne jamais écrire de couleur en dur ailleurs : utiliser ces variables.
  * ============================================================
@@ -8,36 +8,49 @@
 
 :root {
   /* ---------- Couleurs ---------- */
-  --c-paper: #f5f1ea;        /* fond d'écran : papier crème */
-  --c-surface: #fbf9f5;      /* cartes, champs */
-  --c-sunk: #ede7dc;         /* fonds secondaires (pistes, sélections douces) */
-  --c-ink: #161514;          /* texte principal, boutons pleins */
-  --c-ink-soft: #6b645b;     /* texte secondaire (AA sur papier) */
-  --c-rule: #d9d2c5;         /* filets */
-  --c-rule-strong: #161514;  /* filet appuyé (sous les titres) */
-  --c-accent: #7a1e2c;       /* bordeaux : seule couleur d'accent */
-  --c-yes: #2f5d50;          /* vert sapin : dans le thème */
-  --c-no: #b0402f;           /* brique : intrus */
-  --c-on-ink: #f5f1ea;       /* texte sur bouton plein */
-  --c-overlay: rgb(22 21 20 / 0.45);
+  --c-paper: #f4efe6;        /* fond d'écran : papier d'affiche */
+  --c-surface: #fbf8f1;      /* champs, panneaux */
+  --c-sunk: #eae3d6;         /* fonds secondaires (pistes, appui) */
+  --c-ink: #141414;          /* texte, filets forts, boutons contour */
+  --c-ink-soft: #5e584e;     /* texte secondaire (AA sur papier) */
+  --c-rule: #d8d0c0;         /* filets légers */
+  --c-rule-strong: #141414;  /* filet appuyé (sous les titres de section) */
+  --c-on-ink: #f4efe6;       /* texte sur aplat encre */
+
+  /* Les trois aplats de la charte. Le rose est la couleur de la marque ;
+     le orange et le bleu portent le sens (intrus / dans le thème) et se
+     distinguent par leur luminosité, pas seulement par leur teinte. */
+  --c-pink: #f6a5c0;         /* marque : boutons principaux, carte en cours */
+  --c-tomato: #ef4b2f;       /* intrus : aplat */
+  --c-blue: #2b3fd6;         /* dans le thème : aplat */
+  --c-on-pink: #141414;
+  --c-on-tomato: #141414;
+  --c-on-blue: #f4efe6;
+
+  /* Versions pour du TEXTE sur le papier (contraste AA). */
+  --c-accent: #c4311b;       /* accent éditorial : thème de la manche, numéros */
+  --c-yes: #2b3fd6;
+  --c-no: #c4311b;
+
+  --c-overlay: rgb(20 20 20 / 0.5);
 
   /* Éclaircissement des couleurs de données (catégories, joueurs). */
   --data-mix: 0%;
 
   /* ---------- Typographie ---------- */
-  --font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Arial Narrow', Impact, sans-serif;
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
   --fs-kicker: 0.6875rem; /* 11 — surtitres en capitales espacées */
   --fs-xs: 0.75rem;       /* 12 */
   --fs-s: 0.875rem;       /* 14 */
   --fs-m: 1rem;           /* 16 */
-  --fs-l: 1.25rem;        /* 20 */
-  --fs-xl: 1.5rem;        /* 24 */
-  --fs-2xl: 2rem;         /* 32 */
-  --fs-3xl: 2.75rem;      /* 44 */
-  --fs-hero: 4.75rem;     /* 76 */
-  --fs-score: 5.75rem;    /* 92 */
+  --fs-l: 1.375rem;       /* 22 — libellés en display */
+  --fs-xl: 1.75rem;       /* 28 */
+  --fs-2xl: 2.25rem;      /* 36 */
+  --fs-3xl: 3.5rem;       /* 56 — titre d'écran */
+  --fs-hero: clamp(4.5rem, 27vw, 7.25rem); /* ≈105–116 — logo */
+  --fs-score: 9rem;       /* 144 */
 
   --tracking-kicker: 0.18em;
 
@@ -51,13 +64,15 @@
   --sp-7: 48px;
 
   /* ---------- Formes ---------- */
-  --radius: 2px;      /* angles quasi droits : registre imprimé */
+  --radius: 0;        /* aplats francs, angles droits */
   --radius-pill: 999px;
   --hairline: 1px;
+  --rule-strong: 2px;
 
   /* ---------- Mouvement ---------- */
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-bounce: cubic-bezier(0.2, 0.9, 0.3, 1.2);
   --dur-fast: 120ms;
   --dur: 240ms;
   --dur-slow: 420ms;
@@ -70,20 +85,25 @@
   color-scheme: light;
 }
 
-/* ---------- Mode sombre : encre chaude, ivoire, bordeaux éclairci ---------- */
+/* ---------- Mode sombre : même affiche, tirée sur papier noir ---------- */
 [data-theme='dark'] {
-  --c-paper: #141311;
-  --c-surface: #1c1a17;
-  --c-sunk: #24211d;
-  --c-ink: #eee8dd;
-  --c-ink-soft: #a39b8e;
-  --c-rule: #35312b;
-  --c-rule-strong: #eee8dd;
-  --c-accent: #d4707f;
-  --c-yes: #79b39c;
-  --c-no: #e0806c;
-  --c-on-ink: #141311;
-  --c-overlay: rgb(0 0 0 / 0.6);
+  --c-paper: #141312;
+  --c-surface: #1d1b19;
+  --c-sunk: #262321;
+  --c-ink: #f4efe6;
+  --c-ink-soft: #a8a094;
+  --c-rule: #35312c;
+  --c-rule-strong: #f4efe6;
+  --c-on-ink: #141312;
+
+  --c-blue: #4a5ff0;
+  --c-on-blue: #f4efe6;
+
+  --c-accent: #ff7a5e;
+  --c-yes: #9aa6ff;
+  --c-no: #ff7a5e;
+
+  --c-overlay: rgb(0 0 0 / 0.65);
 
   --data-mix: 38%;
 

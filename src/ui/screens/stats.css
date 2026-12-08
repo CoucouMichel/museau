@@ -1,6 +1,6 @@
 /* Statistiques & fiche joueur */
 .profile-list {
-  border-top: var(--hairline) solid var(--c-rule-strong);
+  border-top: var(--rule-strong) solid var(--c-rule-strong);
 }
 .profile-row {
   display: flex;
@@ -37,8 +37,10 @@
   align-items: flex-end;
 }
 .profile-row__pct strong {
-  font-family: var(--font-serif);
-  font-weight: 400;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 75%;
+  text-transform: uppercase;
   font-size: var(--fs-xl);
 }
 .profile-row__pct span {
@@ -68,8 +70,10 @@
   word-break: break-word;
 }
 .profile-best {
-  font-family: var(--font-serif);
-  font-style: italic;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 75%;
+  text-transform: uppercase;
   color: var(--c-ink-soft);
 }
 
@@ -91,7 +95,10 @@
 }
 .cat-bar__name {
   grid-area: name;
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 75%;
+  text-transform: uppercase;
   font-size: var(--fs-l);
 }
 .cat-bar__val {

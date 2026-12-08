@@ -17,13 +17,19 @@ import './play.css';
 
 const SWIPE_THRESHOLD = 90; // px
 const FLY_MS = 260;
+const BURST_MS = 900;
+
+// Le cochon commente chaque réponse. À chaque variante de son « raté » correspond
+// un cri écrit (même indice dans audio.js) ; les félicitations sont tirées au sort.
+const CRIES = ['Ouïnk !', 'Grouik !', 'Hrmpf.', 'Rhâââ !', 'Groin.'];
+const PRAISES = ['Oui.', 'Bien vu.', 'Parfait.', 'Bravo.'];
 
 /** Taille de police adaptée à la longueur du mot. */
 function wordSize(text) {
   const longest = Math.max(...text.split(/\s+/).map((w) => w.length));
-  if (longest > 14 || text.length > 36) return 'xs';
-  if (longest > 11 || text.length > 26) return 's';
-  if (longest > 8 || text.length > 16) return 'm';
+  if (longest > 12 || text.length > 36) return 'xs';
+  if (longest > 9 || text.length > 26) return 's';
+  if (longest > 6 || text.length > 14) return 'm';
   return 'l';
 }
 
@@ -69,16 +75,30 @@ export default {
           categoryChip(theme.category),
           h('p', { class: 'play-card__theme' }, theme.theme),
           h('p', { class: 'play-card__word' }),
-          h('span', { class: 'play-card__orn', 'aria-hidden': 'true' }, '·\u2002·\u2002·'),
         ),
         h('span', { class: 'stamp stamp--yes', 'aria-hidden': 'true' }, 'Thème'),
         h('span', { class: 'stamp stamp--no', 'aria-hidden': 'true' }, 'Intrus'),
       );
 
+    // Cri géant : s'affiche au-dessus de la pile, sans bloquer la carte suivante.
+    const burst = h('p', { class: 'burst', 'aria-hidden': 'true' });
+    let burstTimer = 0;
+    function showBurst(text, ok, truthYes) {
+      burst.textContent = text;
+      burst.classList.toggle('burst--yes', ok && truthYes);
+      burst.classList.toggle('burst--no', ok && !truthYes);
+      burst.hidden = false;
+      replayClass(burst, 'burst--in');
+      clearTimeout(burstTimer);
+      burstTimer = setTimeout(() => (burst.hidden = true), BURST_MS);
+    }
+    burst.hidden = true;
+    ctx.onCleanup(() => clearTimeout(burstTimer));
+
     const nextCard = makeCard('play-card--next');
     const card = makeCard('play-card--current');
     card.setAttribute('aria-live', 'polite');
-    const deck = h('div', { class: 'deck' }, nextCard, card);
+    const deck = h('div', { class: 'deck' }, nextCard, card, burst);
 
     const timerEl = h('div', { class: 'timer-pill', hidden: !game.timer }, icon('timer'), h('span', null, ''));
 
@@ -107,7 +127,7 @@ export default {
       card.style.transition = 'none';
       card.style.transform = '';
       card.style.opacity = '';
-      card.classList.remove('play-card--yes', 'play-card--no');
+      card.classList.remove('play-card--yes', 'play-card--no', 'play-card--ok', 'play-card--ko', 'play-card--truth-yes', 'play-card--truth-no');
       card.style.setProperty('--drag', 0);
       [...dots.children].forEach((d, k) => d.classList.toggle('progress-dots__dot--current', k === i));
     }
@@ -121,15 +141,22 @@ export default {
       if (!res) return;
 
       dots.children[index].classList.add(res.correct ? 'progress-dots__dot--ok' : 'progress-dots__dot--ko');
-      playSound(res.correct ? 'correct' : 'wrong');
+      const variant = playSound(res.correct ? 'correct' : 'wrong');
       haptic(res.correct ? 'correct' : 'wrong');
+      showBurst(res.correct ? PRAISES[Math.floor(Math.random() * PRAISES.length)] : CRIES[variant] ?? CRIES[0], res.correct, res.item.isRelated);
       if (res.correct) {
         scoreVal.textContent = String(round.score).padStart(2, '0');
         replayClass(scorePill, 'score--bump');
       }
 
       const dir = saysYes ? 1 : -1;
-      card.classList.add(saysYes ? 'play-card--yes' : 'play-card--no');
+      // La carte prend la couleur de la VÉRITÉ (bleu : dans le thème, orange : intrus) ;
+      // le cri ou le « bravo » dit si on avait raison.
+      card.classList.add(
+        saysYes ? 'play-card--yes' : 'play-card--no',
+        res.correct ? 'play-card--ok' : 'play-card--ko',
+        res.item.isRelated ? 'play-card--truth-yes' : 'play-card--truth-no',
+      );
       card.style.transition = `transform ${FLY_MS}ms cubic-bezier(.4,0,.2,1), opacity ${FLY_MS}ms ease`;
       card.style.transform = `translateX(${dir * 130}%) rotate(${dir * 22}deg)`;
       card.style.opacity = '0';
@@ -202,7 +229,10 @@ export default {
       const s = Math.max(0, Math.ceil(remaining / 1000));
       timerEl.lastChild.textContent = `${s} s`;
       timerEl.classList.toggle('timer-pill--urgent', s <= 5);
-      if (s !== lastWhole && s <= 5 && s > 0) haptic('tap');
+      if (s !== lastWhole && s <= 5 && s > 0) {
+        haptic('tap');
+        replayClass(timerEl, 'timer-pill--tick');
+      }
       lastWhole = s;
     }
 
@@ -256,8 +286,8 @@ export default {
         h(
           'div',
           { class: 'answer-row' },
-          h('button', { class: 'answer-btn answer-btn--no', type: 'button', onClick: () => commit(false) }, icon('close'), h('span', null, 'Intrus')),
-          h('button', { class: 'answer-btn answer-btn--yes', type: 'button', onClick: () => commit(true) }, h('span', null, 'Le thème'), icon('check')),
+          h('button', { class: 'answer-btn answer-btn--no', type: 'button', onClick: () => commit(false) }, icon('arrow_back'), h('span', null, 'Intrus')),
+          h('button', { class: 'answer-btn answer-btn--yes', type: 'button', onClick: () => commit(true) }, h('span', null, 'Thème'), icon('arrow_forward')),
         ),
       ),
       pauseLayer,

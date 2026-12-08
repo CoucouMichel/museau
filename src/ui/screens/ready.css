@@ -1,62 +1,106 @@
-/* « Passe le téléphone » */
+/* « Au tour de… » puis compte à rebours */
 .screen--ready .screen__body {
   justify-content: center;
-  gap: var(--sp-6);
+  gap: var(--sp-5);
 }
 .ready__player {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--sp-3);
-  text-align: center;
+  gap: var(--sp-2);
 }
+.ready__who {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
+/* Le nom remplit la largeur : la taille s'ajuste au nombre de lettres. */
 .ready__name {
-  font-size: var(--fs-3xl);
-  letter-spacing: -0.03em;
-  word-break: break-word;
+  min-width: 0;
+  font-size: min(7rem, calc((min(100vw, var(--app-max-width)) - 2 * var(--gutter)) / (var(--chars) * 0.5)));
+  line-height: 0.84;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 .ready__theme {
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: var(--sp-3);
-  padding: var(--sp-6) var(--sp-5);
-  text-align: center;
-  outline: var(--hairline) solid var(--c-rule);
-  outline-offset: -8px;
+  padding: var(--sp-5);
+  background: var(--c-ink);
+  color: var(--c-on-ink);
+}
+.ready__theme .cat-chip {
+  color: inherit;
+  opacity: 0.8;
 }
 .ready__theme .eyebrow {
   display: none;
 }
 .ready__theme-text {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: clamp(1.6rem, 7.5vw, 2.1rem);
-  line-height: 1.15;
-  color: var(--c-accent);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 75%;
+  text-transform: uppercase;
+  font-size: clamp(2.4rem, 11vw, 3.2rem);
+  line-height: 0.92;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
-/* Compte à rebours */
+/* Compte à rebours : un aplat par tic */
 .countdown {
+  --cd-bg: var(--c-paper);
+  --cd-fg: var(--c-ink);
   position: fixed;
   inset: 0;
   z-index: 60;
-  display: grid;
-  place-items: center;
-  background: var(--c-paper);
-  animation: fade-in var(--dur) ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding:
+    calc(env(safe-area-inset-top) + var(--sp-5))
+    var(--gutter)
+    calc(env(safe-area-inset-bottom) + var(--sp-5));
+  background: var(--cd-bg);
+  color: var(--cd-fg);
+}
+.countdown[data-step='3'] { --cd-bg: var(--c-pink); --cd-fg: var(--c-on-pink); }
+.countdown[data-step='2'] { --cd-bg: var(--c-tomato); --cd-fg: var(--c-on-tomato); }
+.countdown[data-step='1'] { --cd-bg: var(--c-blue); --cd-fg: var(--c-on-blue); }
+.countdown[data-step='go'] { --cd-bg: #141414; --cd-fg: var(--c-pink); }
+.countdown__kicker {
+  color: inherit;
 }
 .countdown__num {
-  font-family: var(--font-serif);
-  font-size: 10rem;
-  line-height: 1;
+  align-self: flex-start;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 75%;
+  text-transform: uppercase;
+  font-size: min(62dvh, 38rem);
+  line-height: 0.78;
   letter-spacing: -0.04em;
-  color: var(--c-ink);
+  margin-left: -0.04em;
+}
+.countdown__num--go {
+  font-size: min(36vw, 11rem);
+  line-height: 0.82;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 .countdown__num--pop {
-  animation: count-in 600ms var(--ease-out);
+  animation: count-in 460ms var(--ease-out);
+}
+.countdown__caption {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 75%;
+  text-transform: uppercase;
+  font-size: 2.25rem;
+  line-height: 1;
 }
 @keyframes count-in {
-  from { opacity: 0; transform: scale(0.92); }
+  from { opacity: 0; transform: scale(0.55); }
+  60% { transform: scale(1.06); opacity: 1; }
 }

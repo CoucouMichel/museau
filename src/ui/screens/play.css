@@ -1,4 +1,4 @@
-/* Écran de jeu */
+/* Écran de jeu — une affiche par carte */
 .screen--play .screen__body {
   overflow: visible;
   gap: var(--sp-4);
@@ -14,17 +14,16 @@
   flex: 1;
   display: flex;
   gap: 4px;
-  padding-bottom: 10px;
+  padding-bottom: 12px;
 }
 .progress-dots__dot {
   flex: 1;
-  height: 2px;
+  height: 7px;
   background: var(--c-rule);
-  transition: background-color var(--dur) ease, transform var(--dur) ease;
+  transition: background-color var(--dur) ease;
 }
 .progress-dots__dot--current {
-  background: var(--c-accent);
-  transform: scaleY(2);
+  background: var(--c-tomato);
 }
 .progress-dots__dot--ok,
 .progress-dots__dot--ko {
@@ -38,35 +37,44 @@
   align-items: flex-end;
 }
 .score__val {
-  font-family: var(--font-serif);
-  font-size: var(--fs-3xl);
-  line-height: 0.9;
-  letter-spacing: -0.03em;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 75%;
+  font-size: 5.25rem;
+  line-height: 0.78;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums lining-nums;
 }
 .score--bump .score__val {
-  animation: score-in 360ms var(--ease-out);
+  animation: score-in 380ms var(--ease-out);
   color: var(--c-accent);
 }
 @keyframes score-in {
-  from { transform: translateY(6px); opacity: 0.2; }
+  from { transform: translateY(10px); opacity: 0.2; }
 }
 
-/* Chrono */
+/* Chrono : un aplat orange qui bat à chaque seconde des 5 dernières */
 .timer-pill {
   display: inline-flex;
   align-items: center;
   gap: 2px;
+  padding: 4px 8px;
   font-size: var(--fs-s);
-  font-weight: 600;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.timer-pill .icon { --icon-size: 16px; color: var(--c-ink-soft); }
+.timer-pill .icon { --icon-size: 16px; }
 .timer-pill--urgent {
-  color: var(--c-no);
+  background: var(--c-tomato);
+  color: var(--c-on-tomato);
 }
-.timer-pill--urgent .icon { color: var(--c-no); }
+.timer-pill--tick {
+  animation: tick-beat 380ms var(--ease-out);
+}
+@keyframes tick-beat {
+  from { transform: scale(1.35); }
+}
 
 /* Pile de cartes */
 .deck {
@@ -78,13 +86,12 @@
 }
 .play-card {
   --drag: 0;
+  --truth: var(--c-pink);
   position: absolute;
   inset: 0;
   display: flex;
-  padding: 10px;
-  background: var(--c-surface);
-  border: var(--hairline) solid var(--c-rule);
-  border-radius: var(--radius);
+  background: var(--c-pink);
+  color: var(--c-on-pink);
   overflow: hidden;
   touch-action: none;
   user-select: none;
@@ -93,15 +100,27 @@
   will-change: transform;
 }
 .play-card:active { cursor: grabbing; }
-.play-card--current {
-  box-shadow: 0 1px 0 var(--c-rule), 0 18px 40px -24px rgb(22 21 20 / 0.35);
+
+/* Pendant le glissé : la carte se teinte du choix en cours (bleu : thème, orange : intrus). */
+.play-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--c-blue);
+  opacity: clamp(0, var(--drag) * 0.9, 0.9);
+  pointer-events: none;
 }
-[data-theme='dark'] .play-card--current {
-  box-shadow: 0 18px 40px -20px rgb(0 0 0 / 0.8);
+.play-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--c-tomato);
+  opacity: clamp(0, var(--drag) * -0.9, 0.9);
+  pointer-events: none;
 }
 .play-card--next {
   transform: translateY(8px) scale(0.97);
-  opacity: 0.6;
+  opacity: 0.55;
   pointer-events: none;
   transition: transform var(--dur) var(--ease-out), opacity var(--dur) ease;
 }
@@ -113,22 +132,35 @@
   opacity: 1;
 }
 
+/* Après la réponse : la carte prend la couleur de la vérité. */
+.play-card--truth-yes { background: var(--c-blue); color: var(--c-on-blue); }
+.play-card--truth-no { background: var(--c-tomato); color: var(--c-on-tomato); }
+.play-card--yes::before,
+.play-card--yes::after,
+.play-card--no::before,
+.play-card--no::after { display: none; }
+
 .play-card__frame {
+  position: relative;
+  z-index: 1;
   flex: 1;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  padding: var(--sp-5) var(--sp-4) var(--sp-4);
-  border: var(--hairline) solid var(--c-rule);
-  text-align: center;
+  align-items: flex-start;
+  padding: var(--sp-5) var(--sp-5) var(--sp-5);
+}
+.play-card .cat-chip {
+  color: inherit;
 }
 .play-card__theme {
   margin-top: var(--sp-2);
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: var(--fs-l);
-  line-height: 1.25;
-  color: var(--c-accent);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 75%;
+  text-transform: uppercase;
+  font-size: 1.75rem;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
   text-wrap: balance;
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -136,78 +168,133 @@
   overflow: hidden;
 }
 .play-card__word {
+  position: relative;
   flex: 1;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: flex-end;
   width: 100%;
-  padding: var(--sp-4) 0;
-  font-family: var(--font-serif);
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
+  padding-top: var(--sp-4);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 75%;
+  text-transform: uppercase;
+  line-height: 0.88;
+  letter-spacing: -0.015em;
   overflow-wrap: anywhere;
   hyphens: auto;
 }
-.play-card__word[data-size='l'] { font-size: 3rem; }
-.play-card__word[data-size='m'] { font-size: 2.4rem; }
-.play-card__word[data-size='s'] { font-size: 1.9rem; }
-.play-card__word[data-size='xs'] { font-size: 1.5rem; }
-.play-card__orn {
-  color: var(--c-rule);
-  letter-spacing: 0.3em;
+.play-card__word[data-size='l'] { font-size: 4.75rem; }
+.play-card__word[data-size='m'] { font-size: 3.6rem; }
+.play-card__word[data-size='s'] { font-size: 2.9rem; }
+.play-card__word[data-size='xs'] { font-size: 2.2rem; }
+
+/* Erreur : une barre barre le mot. */
+.play-card--ko .play-card__word::after {
+  content: '';
+  position: absolute;
+  left: -4px;
+  right: 20%;
+  bottom: 38%;
+  height: 0.13em;
+  min-height: 7px;
+  background: currentColor;
+  transform-origin: left;
+  animation: strike 260ms 40ms ease-out both;
 }
+@keyframes strike { from { transform: scaleX(0); } }
 
 /* Tampons pendant le glissé */
 .stamp {
   position: absolute;
-  top: 40%;
-  padding: 6px 12px;
-  border: var(--hairline) solid currentColor;
-  outline: var(--hairline) solid currentColor;
-  outline-offset: 2px;
-  background: var(--c-surface);
+  z-index: 2;
+  top: 24px;
+  padding: 6px 12px 5px;
   font-size: var(--fs-s);
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: var(--tracking-kicker);
   text-transform: uppercase;
   pointer-events: none;
   opacity: 0;
 }
 .stamp--yes {
-  left: 22px;
-  color: var(--c-yes);
-  transform: rotate(-8deg);
-  opacity: clamp(0, var(--drag) * 1.4, 1);
+  right: 20px;
+  background: var(--c-on-blue);
+  color: var(--c-blue);
+  opacity: clamp(0, var(--drag) * 1.6, 1);
 }
 .stamp--no {
-  right: 22px;
-  color: var(--c-no);
-  transform: rotate(8deg);
-  opacity: clamp(0, var(--drag) * -1.4, 1);
+  left: 20px;
+  background: var(--c-on-tomato);
+  color: var(--c-tomato);
+  opacity: clamp(0, var(--drag) * -1.6, 1);
 }
 .play-card--yes .stamp--yes,
 .play-card--no .stamp--no {
-  opacity: 1;
+  opacity: 0;
+}
+
+/* Cri géant : par-dessus la pile, ne bloque rien */
+.burst {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 40%;
+  width: max-content;
+  max-width: 120%;
+  margin: 0;
+  padding: 0 0.05em;
+  transform: translate(-50%, -50%) rotate(-8deg);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 75%;
+  text-transform: uppercase;
+  font-size: clamp(4.5rem, 27vw, 7.5rem);
+  line-height: 0.85;
+  letter-spacing: -0.02em;
+  color: var(--c-paper);
+  background: var(--c-ink);
+  text-align: center;
+  pointer-events: none;
+}
+/* Bonne réponse : le bandeau prend la couleur de la vérité. */
+.burst--yes {
+  background: var(--c-blue);
+  color: var(--c-on-blue);
+  transform: translate(-50%, -50%) rotate(-5deg);
+}
+.burst--no {
+  background: var(--c-tomato);
+  color: var(--c-on-tomato);
+  transform: translate(-50%, -50%) rotate(-5deg);
+}
+.burst--in {
+  animation: burst-in 900ms var(--ease-out) both;
+}
+@keyframes burst-in {
+  0% { opacity: 0; scale: 2.2; }
+  18% { opacity: 1; scale: 0.94; }
+  30% { scale: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
 }
 
 /* Boutons de réponse */
 .answer-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--sp-2);
+  gap: 6px;
 }
 .answer-btn {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--sp-2);
-  min-height: 60px;
-  border: var(--hairline) solid var(--c-ink);
+  min-height: 64px;
+  border: none;
   border-radius: var(--radius);
-  background: transparent;
   font-size: var(--fs-xs);
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  font-weight: 700;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   transition: transform var(--dur-fast) ease, opacity var(--dur-fast) ease;
 }
@@ -215,10 +302,14 @@
   transform: scale(0.98);
   opacity: 0.85;
 }
-.answer-btn .icon { --icon-size: 18px; }
+.answer-btn .icon { --icon-size: 20px; }
+.answer-btn--no {
+  background: var(--c-tomato);
+  color: var(--c-on-tomato);
+}
 .answer-btn--yes {
-  background: var(--c-ink);
-  color: var(--c-on-ink);
+  background: var(--c-blue);
+  color: var(--c-on-blue);
 }
 
 /* Pause */
@@ -234,18 +325,18 @@
 .pause-layer__card {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--sp-4);
   width: 100%;
-  padding: var(--sp-6) var(--sp-5);
-  text-align: center;
+  padding: var(--sp-6) 0;
   border: none;
   background: none;
 }
-.pause-layer__card h2 { font-size: var(--fs-3xl); }
-.pause-layer__card p { font-family: var(--font-serif); font-style: italic; color: var(--c-ink-soft); }
+.pause-layer__card h2 { font-size: 6rem; line-height: 0.85; }
+.pause-layer__card p { color: var(--c-ink-soft); }
 
 @media (max-height: 640px) {
-  .answer-btn { min-height: 52px; }
-  .play-card__word[data-size='l'] { font-size: 2.5rem; }
+  .answer-btn { min-height: 54px; }
+  .play-card__word[data-size='l'] { font-size: 3.8rem; }
+  .play-card__word[data-size='m'] { font-size: 3rem; }
 }

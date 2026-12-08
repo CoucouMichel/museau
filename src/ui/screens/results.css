@@ -1,13 +1,13 @@
 /* Classement & résultats */
 .ranking {
-  border-top: var(--hairline) solid var(--c-rule-strong);
+  border-top: var(--rule-strong) solid var(--c-rule-strong);
 }
 .rank-row {
   display: grid;
   grid-template-columns: 40px auto 1fr auto;
   align-items: center;
   gap: var(--sp-3);
-  padding: var(--sp-3) 0;
+  padding: var(--sp-3);
   border-bottom: var(--hairline) solid var(--c-rule);
   animation: rise-in var(--dur-slow) var(--ease-out) both;
   animation-delay: calc(var(--i) * 70ms);
@@ -18,25 +18,34 @@
   letter-spacing: 0.08em;
   color: var(--c-ink-soft);
 }
-.rank-row--lead .rank-row__rank {
-  color: var(--c-accent);
+.rank-row--lead {
+  background: var(--c-pink);
+  color: var(--c-on-pink);
+  border-bottom-color: var(--c-pink);
+}
+.rank-row--lead .rank-row__rank,
+.rank-row--lead .rank-row__score small {
+  color: inherit;
 }
 .rank-row__name {
   min-width: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 75%;
+  text-transform: uppercase;
   font-size: var(--fs-xl);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.rank-row--lead .rank-row__name {
-  font-style: italic;
-}
 .rank-row__score {
   display: flex;
   align-items: baseline;
   gap: 6px;
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 75%;
+  text-transform: uppercase;
   font-size: var(--fs-2xl);
   font-variant-numeric: tabular-nums lining-nums;
 }
@@ -55,13 +64,20 @@
   gap: var(--sp-5);
 }
 .solo-result__big {
-  font-family: var(--font-serif);
-  font-size: 7rem;
-  line-height: 0.85;
-  letter-spacing: -0.05em;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 75%;
+  text-transform: uppercase;
+  font-size: 11rem;
+  line-height: 0.78;
+  letter-spacing: -0.03em;
 }
 .solo-result__big span {
   font-size: var(--fs-2xl);
   letter-spacing: -0.02em;
   color: var(--c-ink-soft);
+}
+
+.rank-row--lead .avatar {
+  background: var(--c-paper);
 }

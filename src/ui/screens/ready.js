@@ -28,30 +28,44 @@ export default {
     let cancelled = false;
     ctx.onCleanup(() => (cancelled = true));
 
-    const countdown = h('div', { class: 'countdown', 'aria-live': 'assertive' }, h('span', { class: 'countdown__num' }));
+    const countNum = h('span', { class: 'countdown__num' });
+    const countCaption = h('p', { class: 'countdown__caption' });
+    const countdown = h(
+      'div',
+      { class: 'countdown', 'aria-live': 'assertive' },
+      h('p', { class: 'kicker countdown__kicker' }, 'Compte à rebours'),
+      countNum,
+      countCaption,
+    );
+    const CAPTIONS = { 3: 'Ça renifle', 2: 'Ça s’agite', 1: 'Ça va grogner', go: 'Allez !' };
+
+    const show = (step, text) => {
+      countdown.dataset.step = step;
+      countNum.textContent = text;
+      countNum.classList.toggle('countdown__num--go', step === 'go');
+      countCaption.textContent = CAPTIONS[step];
+      replayClass(countNum, 'countdown__num--pop');
+    };
 
     async function launch() {
       goBtn.disabled = true;
       el.append(countdown);
-      const num = countdown.firstChild;
       const step = prefersReducedMotion() ? 450 : 650;
-      for (const n of ['3', '2', '1']) {
+      for (const n of [3, 2, 1]) {
         if (cancelled) return;
-        num.textContent = n;
-        replayClass(num, 'countdown__num--pop');
+        show(n, String(n));
         playSound('tick');
         haptic('tap');
         await wait(step);
       }
       if (cancelled) return;
-      num.textContent = 'GO !';
-      replayClass(num, 'countdown__num--pop');
+      show('go', 'Groin !');
       playSound('go');
-      await wait(350);
+      await wait(450);
       if (!cancelled) replace('play');
     }
 
-    const goBtn = button({ label: 'Je suis prêt·e', size: 'lg', onClick: launch });
+    const goBtn = button({ label: 'C’est parti', size: 'lg', onClick: launch });
 
     const el = screen(
       topbar({
@@ -64,13 +78,17 @@ export default {
         h(
           'div',
           { class: 'ready__player' },
-          h('p', { class: 'eyebrow' }, isSolo(game) ? 'À toi de jouer' : 'Passe le téléphone à'),
-          avatar(player.color, { size: 88 }),
-          h('h2', { class: 'ready__name', style: { '--player-color': player.color } }, player.name),
+          h(
+            'div',
+            { class: 'ready__who' },
+            h('p', { class: 'eyebrow' }, isSolo(game) ? 'À toi de jouer' : 'Au tour de'),
+            avatar(player.color, { size: 48 }),
+          ),
+          h('h2', { class: 'ready__name', style: { '--chars': Math.max(player.name.length, 4) } }, player.name),
         ),
         h(
           'div',
-          { class: 'ready__theme card' },
+          { class: 'ready__theme' },
           categoryChip(theme.category),
           h('p', { class: 'eyebrow' }, 'Le thème'),
           h('p', { class: 'ready__theme-text' }, theme.theme),

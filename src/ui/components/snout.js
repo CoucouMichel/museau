@@ -48,7 +48,7 @@ export function logo() {
   return h(
     'div',
     { class: 'logo' },
-    h('div', { class: 'logo__mark', html: snoutSvg({ stroke: 4 }) }),
+    h('div', { class: 'logo__disc', 'aria-hidden': 'true' }, h('div', { class: 'logo__mark', html: snoutSvg({ stroke: 7 }) })),
     h('h1', { class: 'logo__name' }, 'Museau'),
     h('p', { class: 'logo__tagline' }, 'Groin ou pas groin ?'),
   );
