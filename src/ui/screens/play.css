@@ -109,6 +109,7 @@
   transform: translateY(16px) scale(0.94);
   background: color-mix(in srgb, var(--c-pink) 90%, var(--c-ink));
   pointer-events: none;
+  transition: transform var(--dur) var(--ease-out);
 }
 .play-card--next .play-card__word {
   filter: blur(10px);
